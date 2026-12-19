@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#072f42"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'">
+<link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./180.png">
+<title>Wake · Charter desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f5;color:#072f42;font:16px/1.4 system-ui,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+main,nav{width:min(100%,550px);margin:auto}header{background:#072f42;color:white;padding:calc(15px + env(safe-area-inset-top)) 21px 20px;position:relative;overflow:hidden}
+.flex,nav,.step{display:flex;justify-content:space-between;align-items:center;gap:10px}
+strong{font-size:23px;letter-spacing:-1px}header small{color:#93e7d3}h1{font:36px Georgia;margin:22px 0 0}header svg{position:absolute;bottom:0;right:10px;width:37%}
+section{padding:18px}button,a{display:inline-flex;align-items:center;justify-content:center;background:#00695f;color:white;font:bold 16px system-ui;cursor:pointer;text-decoration:none;border:0;border-radius:12px;padding:12px 14px;min-height:46px;touch-action:manipulation}
+.alt,.step button,nav button{color:#00695f;background:transparent}.alt{padding:6px;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;background:white;padding:7px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #cedce0}
+nav button{flex:1;font-size:14px;padding:10px 4px;color:#516575}nav button[aria-pressed=true]{background:#dcf5ee;color:#00534b}
+textarea,input{font:inherit;color:inherit;background:white;border:1px solid #b8cbce;border-radius:12px;padding:12px;width:100%;display:block}
+textarea{resize:vertical;line-height:1.45}label,b{font-weight:650}.step{gap:0;background:white;border-radius:12px;margin-top:7px}.step button{font-size:22px;padding:0;width:42px;flex:none}.step input{text-align:center;min-width:0;border:0;font-weight:650;padding:8px 0}
+.half{width:48%}p{margin:10px 0}small,#hint{font-size:13px;color:#456170}#hint{margin:8px 0 16px}
+#summary{margin:18px 0 12px;background:#d3f2ea;padding:15px;border-radius:14px}#total{font:30px Georgia;margin:4px 0}#detail{font-size:14px}
+.wide{width:100%}h2{font:26px Georgia;margin:8px 0}article{background:white;margin:12px 0;padding:15px;border-radius:12px}#reply{margin:12px 0}#review{display:flex;align-items:center;font-weight:400;gap:7px;font-size:14px;margin-bottom:15px}input[type=checkbox]{width:22px;height:22px;accent-color:#00695f;flex:none}button:disabled{opacity:.5;cursor:default}#actions>*{flex:1;padding:12px 4px}footer{text-align:center;margin-top:12px;font-size:13px;color:#456170}
+[hidden]{display:none!important}@media(max-width:360px){section{padding:12px}h1{font-size:29px}.step button{width:36px}}
+</style></head><body>
+<main><header><div class="flex"><strong>≈ Wake</strong><small>On-device AI · EN / KO</small></div><h1 id="title">New quote</h1>
+<svg viewBox="0 0 190 78" fill="none" stroke="#91e6d2" stroke-width="1.6" aria-hidden="true"><path fill="#124e5c" d="M10 46H83L175 34L149 58H24Z"/><path d="M30 45L55 28H108L136 39 M60 27L70 17H94L105 27 M77 17V5L83 17 M45 39H116M70 28L65 39M90 28L92 39 M0 63Q20 58 40 63T80 63T120 63T160 63T200 63 M35 70H117"/></svg></header>
+<section id="desk"><div class="flex"><label for="source">Guest enquiry</label><button class="alt" id="clear">Clear</button></div>
+<textarea dir="auto" id="source" rows="3" maxlength="1500" autocomplete="off" placeholder="Try 14명 3시간 or 14 guests for 3 hours">Hello! Can we book a yacht for 14 guests for 3 hours this Friday?</textarea>
+<p id="hint" role="status">Sample enquiry · Edit to recalculate</p>
+<div class="flex" id="controls"></div>
+<div id="summary" aria-live="polite"><b id="name"></b><div id="total"></div><div id="detail"></div></div>
+<button class="wide" id="preview">Review reply →</button>
+<footer>Sample rates · English / 한국어 · No API calls</footer></section>
+<section hidden id="draft"><label for="reply">English reply</label><textarea id="reply" rows="10"></textarea>
+<label id="review"><input id="approve" type="checkbox">I checked the draft and sample prices.</label>
+<div class="flex" id="actions"><button id="copy">Copy</button><button id="share">Share</button></div>
+<p id="notice" role="status"></p><small>Choose WhatsApp in your phone’s share menu. Nothing is sent automatically.</small></section>
+<section hidden id="boats"><h2>Sample fleet</h2><div id="list"></div><small>Hourly base rates in AED. Up to 12 hours. Taxes, optional extras and live availability require a manual check.</small></section>
+<nav><button aria-pressed="true" data-view="desk">Quote</button><button data-view="draft">Reply</button><button data-view="boats">Fleet</button></nav></main>
+<script src="quote.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+for(const [id,title] of [['guests','Guests'],['hours','Hours']]){
+ $('controls').insertAdjacentHTML('beforeend','<div class="half"><label for="'+id+'">'+title+'</label><div class="step"><button aria-label="Decrease '+id+'">−</button><input inputmode="numeric" maxlength="4" placeholder="?" id="'+id+'"><button aria-label="Increase '+id+'">+</button></div></div>')
+ const x=$(id)
+ x.oninput=()=>{x.value=x.value.replace(/[^0-9]/g,'');$('hint').textContent='Manual values · Verify against the enquiry';render()}
+ for(const [b,n] of [[x.previousElementSibling,-1],[x.nextElementSibling,1]])b.onclick=()=>{x.value=Math.min(9999,Math.max(0,Number(x.value)+n))||'';x.oninput()}
+}
+function review(){
+ $('notice').textContent=''
+ $('copy').disabled=$('share').disabled=!$('approve').checked||!$('reply').value.trim()
+}
+function reset(){ $('approve').checked=false;review() }
+function render(){
+ const guests=+$('guests').value,hours=+$('hours').value,q=quote({guests,hours}),first=q.options?.[0]
+ $('name').textContent=first?first.name+' · up to '+first.capacity+' guests':'Manual review'
+ $('total').textContent=first?'AED '+first.total.toLocaleString('en-US'):'Check details'
+ $('detail').textContent=first?'AED '+first.rate+' × '+hours+' h · '+q.options.length+' eligible yacht'+(q.options.length>1?'s':''):q.reply
+ $('reply').value=q.reply;reset()
+}
+function read(){
+ const f=parseRequest($('source').value)
+ $('guests').value=f.guests??'';$('hours').value=f.hours??''
+ $('hint').textContent=f.guests&&f.hours?'Local AI · Check the numbers before sharing.':'Enter missing details below or draft a question.'
+ render()
+}
+function show(view){
+ document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==view)
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)))
+ $('title').textContent={desk:'New quote',draft:'Review reply',boats:'Rate sheet'}[view]
+ reset();window.scrollTo(0,0)
+}
+$('source').oninput=read
+$('clear').onclick=()=>{$('source').value='';read();$('source').focus()}
+$('preview').onclick=()=>show('draft')
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view))
+$('approve').onchange=review;$('reply').oninput=reset
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('reply').value);$('notice').textContent='Copied to clipboard.'}catch{$('reply').select();$('notice').textContent='Use your device’s Copy command.'}}
+$('share').onclick=async()=>{try{await navigator.share({text:$('reply').value})}catch(e){$('notice').textContent=e.name==='AbortError'?'Sharing cancelled.':'Sharing unavailable. Copy the draft into WhatsApp.'}}
+for(const y of fleet)$('list').insertAdjacentHTML('beforeend','<article><div class="flex"><b>'+y.name+'</b><b>AED '+y.rate+' / h</b></div><p>'+y.capacity+' guests · '+y.min+' h minimum</p></article>')
+read()
+if(location.protocol!=='file:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{$('hint').textContent='Offline installation unavailable.'})
+</script></body></html>
