@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#072f42"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'">
+<meta name="theme-color" content="#072f42"><meta name="mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self' blob:; connect-src 'self' blob: https://huggingface.co https://*.hf.co https://*.huggingface.co; form-action 'none'">
 <link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./180.png">
 <title>Wake · Charter desk</title>
 <style>
@@ -27,12 +27,16 @@ textarea{resize:vertical;line-height:1.45}label,b{font-weight:650}.step{gap:0;ba
 <p id="hint" role="status">Sample enquiry · Edit to recalculate</p>
 <div class="flex" id="controls"></div>
 <div id="summary" aria-live="polite"><b id="name"></b><div id="total"></div><div id="detail"></div></div>
-<button class="wide" id="preview">Review reply →</button>
+<button class="wide" id="preview">Review & write with AI →</button>
 <footer>Sample rates · English / 한국어 · No API calls</footer></section>
-<section hidden id="draft"><label for="reply">English reply</label><textarea id="reply" rows="10"></textarea>
+<section hidden id="draft"><div class="flex"><b>Qwen 2.5 · 0.5B</b><select id="language" aria-label="Reply language" style="padding:9px;border-radius:8px;font-size:16px"><option value="auto">Auto · 자동</option><option value="ko">한국어</option><option value="en">English</option></select></div>
+<p><small>AI writes a personal greeting. Rates and policy notes use local rules. Download Qwen from Hugging Face over Wi-Fi. Your message stays here.</small></p>
+<button id="generate" class="wide">Download & write · 491 MB</button>
+<p id="state" role="status" style="font-size:14px;color:#00695f">First run may take several minutes.</p>
+<div class="flex"><label for="reply">Reply draft</label><button class="alt" id="basic">Reset draft</button></div><textarea id="reply" rows="8"></textarea>
 <label id="review"><input id="approve" type="checkbox">I checked the draft and sample prices.</label>
 <div class="flex" id="actions"><button id="copy">Copy</button><button id="share">Share</button></div>
-<p id="notice" role="status"></p><small>Choose WhatsApp in your phone’s share menu. Nothing is sent automatically.</small></section>
+<p id="notice" role="status"></p><small>Choose WhatsApp in your phone’s share menu. Nothing is sent automatically.</small><button id="forget" hidden class="alt">Remove model · 491 MB</button></section>
 <section hidden id="boats"><h2>Sample fleet</h2><div id="list"></div><small>Hourly base rates in AED. Up to 12 hours. Taxes, optional extras and live availability require a manual check.</small></section>
 <nav><button aria-pressed="true" data-view="desk">Quote</button><button data-view="draft">Reply</button><button data-view="boats">Fleet</button></nav></main>
 <script src="quote.js"></script>
@@ -78,4 +82,5 @@ $('share').onclick=async()=>{try{await navigator.share({text:$('reply').value})}
 for(const y of fleet)$('list').insertAdjacentHTML('beforeend','<article><div class="flex"><b>'+y.name+'</b><b>AED '+y.rate+' / h</b></div><p>'+y.capacity+' guests · '+y.min+' h minimum</p></article>')
 read()
 if(location.protocol!=='file:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{$('hint').textContent='Offline installation unavailable.'})
-</script></body></html>
+</script><script type="module" src="./generate.js"></script></body></html>
+
